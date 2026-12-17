@@ -149,7 +149,6 @@
     .droplet-surface:hover::before {
       opacity: 1;
     }
-    /* Căng mặt ngoài giọt nước (Squishy spring morph) */
     .droplet-hover-lift:hover {
       transform: translateY(-2px) scale(1.012);
     }
@@ -291,7 +290,7 @@
 
   <!-- Header -->
   <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3">
-    <div class="max-w-7xl mx-auto liquid-glass liquid-glass-strong droplet-surface rounded-3xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto liquid-glass liquid-glass-strong droplet-surface rounded-3xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3" style="overflow: visible;">
       <div class="flex items-center gap-3 min-w-0 relative z-10">
         <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-fuchsia-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -304,18 +303,69 @@
           </h1>
           <p class="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
             Vocab Master • <span id="headerTotalWords">90</span> từ vựng
+            <span id="cloudSyncBadge" class="hidden ml-1.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud
+            </span>
           </p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 relative z-10">
-        <button id="openImportBtn" class="droplet-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-500/90 to-indigo-600/90 text-white shadow-md shadow-indigo-500/25 cursor-pointer">
+      <div class="flex items-center gap-2 relative z-20">
+        <!-- Nút Import Excel/CSV -->
+        <button id="openImportBtn" class="droplet-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-500/90 to-indigo-600/90 text-white shadow-md shadow-indigo-500/25 cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
           </svg>
           <span class="hidden sm:inline">Nhập Excel/CSV</span>
         </button>
 
+        <!-- Khu vực Tài khoản / Đăng nhập -->
+        <div class="relative" id="accountWrapper">
+          <!-- Khi CHƯA đăng nhập -->
+          <button id="openAuthBtn" class="droplet-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-white/65 dark:bg-slate-800/65 border border-white/70 dark:border-white/15 text-indigo-700 dark:text-sky-300 shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <span class="hidden sm:inline">Đăng nhập</span>
+          </button>
+
+          <!-- Khi ĐÃ đăng nhập -->
+          <button id="accountMenuBtn" class="hidden droplet-btn inline-flex items-center gap-2 pl-1.5 pr-3 py-1.5 rounded-2xl text-xs sm:text-sm font-bold bg-white/65 dark:bg-slate-800/65 border border-white/70 dark:border-white/15 shadow-sm cursor-pointer max-w-[170px] sm:max-w-[210px]">
+            <span id="userAvatarEl" class="w-7 h-7 rounded-xl bg-gradient-to-br from-sky-500 to-fuchsia-500 text-white text-xs font-extrabold flex items-center justify-center shrink-0">U</span>
+            <span id="userNameEl" class="truncate text-slate-800 dark:text-slate-100 hidden sm:inline">Tài khoản</span>
+            <svg class="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <!-- Dropdown Menu Tài khoản -->
+          <div id="accountDropdown" class="hidden absolute right-0 mt-2.5 w-64 liquid-glass liquid-glass-strong rounded-2xl p-2 shadow-2xl border border-white/70 dark:border-white/15 z-50">
+            <div class="px-3 py-2.5 border-b border-white/40 dark:border-white/10">
+              <p id="dropdownName" class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Người dùng</p>
+              <p id="dropdownEmail" class="text-xs font-medium text-slate-600 dark:text-slate-300 truncate mt-0.5">email@example.com</p>
+              <p id="dropdownSyncTime" class="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 mt-1.5 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span>Đã đồng bộ đám mây</span>
+              </p>
+            </div>
+            <div class="py-1 space-y-1">
+              <button id="manualSyncBtn" class="droplet-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-white/50 dark:hover:bg-white/10 cursor-pointer">
+                <svg class="w-4 h-4 text-sky-600 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Đồng bộ dữ liệu</span>
+              </button>
+              <button id="logoutBtn" class="droplet-btn w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+                <span>Đăng xuất</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Toggle -->
         <button id="themeToggleBtn" aria-label="Chuyển giao diện Sáng/Tối" class="droplet-btn p-2.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/70 dark:border-white/15 cursor-pointer">
           <svg class="w-5 h-5 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -641,6 +691,78 @@
     </section>
   </main>
 
+  <!-- Modal Đăng nhập / Đăng ký (Liquid Glass) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="liquid-glass liquid-glass-strong droplet-surface rounded-[2rem] max-w-md w-full p-6 sm:p-7 space-y-5">
+      <div class="relative z-10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-black bg-gradient-to-r from-sky-600 via-indigo-600 to-fuchsia-600 dark:from-sky-300 dark:via-indigo-300 dark:to-fuchsia-300 bg-clip-text text-transparent">
+            Tài khoản Vocab Master
+          </h3>
+          <p class="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5">Đăng nhập để lưu & đồng bộ tiến độ học</p>
+        </div>
+        <button id="closeAuthBtn" class="droplet-btn p-1.5 rounded-full bg-white/50 dark:bg-white/10 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Tabs Đăng nhập / Đăng ký -->
+      <div class="relative z-10 grid grid-cols-2 p-1 rounded-2xl bg-white/45 dark:bg-slate-900/45 border border-white/60 dark:border-white/10">
+        <button id="authTabLogin" type="button" class="droplet-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow cursor-pointer">
+          Đăng nhập
+        </button>
+        <button id="authTabRegister" type="button" class="droplet-btn py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer">
+          Đăng ký
+        </button>
+      </div>
+
+      <!-- Form Email & Mật khẩu -->
+      <form id="authForm" class="relative z-10 space-y-3.5" novalidate>
+        <div id="authNameField" class="hidden space-y-1">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Tên hiển thị</label>
+          <input id="authNameInput" type="text" placeholder="Ví dụ: Minh Anh" class="w-full px-3.5 py-2.5 text-sm font-medium rounded-2xl bg-white/65 dark:bg-slate-900/65 border border-white/70 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400 transition" />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Email</label>
+          <input id="authEmailInput" type="email" placeholder="tenban@example.com" required class="w-full px-3.5 py-2.5 text-sm font-medium rounded-2xl bg-white/65 dark:bg-slate-900/65 border border-white/70 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400 transition" />
+        </div>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700 dark:text-slate-200">Mật khẩu</label>
+          <input id="authPasswordInput" type="password" placeholder="Tối thiểu 6 ký tự" required class="w-full px-3.5 py-2.5 text-sm font-medium rounded-2xl bg-white/65 dark:bg-slate-900/65 border border-white/70 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400 transition" />
+        </div>
+
+        <div id="authErrorBox" class="hidden text-xs font-bold p-3 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-400/30"></div>
+
+        <button id="authSubmitBtn" type="submit" class="droplet-btn w-full py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 text-white text-sm font-bold shadow-lg shadow-indigo-500/25 cursor-pointer">
+          Đăng nhập
+        </button>
+      </form>
+
+      <div class="relative z-10 flex items-center gap-3 text-[11px] font-bold text-slate-500 dark:text-slate-400">
+        <span class="flex-1 h-px bg-slate-400/30"></span>
+        <span>HOẶC</span>
+        <span class="flex-1 h-px bg-slate-400/30"></span>
+      </div>
+
+      <!-- Google Sign-In & Guest -->
+      <div class="relative z-10 space-y-2.5">
+        <button id="googleSignInBtn" type="button" class="droplet-btn w-full py-2.5 px-4 rounded-2xl bg-white/75 dark:bg-slate-800/75 border border-white/80 dark:border-white/15 text-slate-800 dark:text-slate-100 text-sm font-bold flex items-center justify-center gap-2.5 shadow-sm cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span>Tiếp tục với Google</span>
+        </button>
+
+        <button id="continueGuestBtn" type="button" class="droplet-btn w-full py-2 text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-700 dark:hover:text-sky-300 cursor-pointer">
+          Dùng tạm không đăng nhập (lưu trên trình duyệt)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Nhập Excel / CSV -->
   <div id="importModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
     <div class="liquid-glass liquid-glass-strong droplet-surface rounded-[2rem] max-w-md w-full p-6 space-y-4">
@@ -795,6 +917,12 @@
     let quizAnswered = false;
     let quizWrongItems = [];
 
+    // Cloud Sync hook (được gán bởi Firebase module bên dưới)
+    window.cloudSyncHooks = {
+      isSignedIn: () => false,
+      scheduleSave: () => {},
+    };
+
     function getItemKey(item) {
       return `${item.test}|${item.en.toLowerCase().trim()}`;
     }
@@ -828,12 +956,18 @@
       try {
         localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progressMap));
       } catch (e) {}
+      if (window.cloudSyncHooks && window.cloudSyncHooks.isSignedIn()) {
+        window.cloudSyncHooks.scheduleSave();
+      }
     }
 
     function saveVocab() {
       try {
         localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(vocabData));
       } catch (e) {}
+      if (window.cloudSyncHooks && window.cloudSyncHooks.isSignedIn()) {
+        window.cloudSyncHooks.scheduleSave();
+      }
     }
 
     // =========================================================================
@@ -852,7 +986,6 @@
       ripple.addEventListener('animationend', () => ripple.remove());
     }
 
-    // Cập nhật thấu kính giọt nước theo mousemove trên toàn trang (Event Delegation tối ưu)
     document.addEventListener('mousemove', (e) => {
       if (!(e.target instanceof Element)) return;
       const surface = e.target.closest('.droplet-surface, .droplet-btn');
@@ -864,7 +997,6 @@
         surface.style.setProperty('--mouse-y', `${y}%`);
       }
 
-      // Con trỏ giọt nước từ tính nhẹ nhàng
       const droplet = document.getElementById('ambientDroplet');
       if (droplet) {
         droplet.classList.add('active');
@@ -882,7 +1014,6 @@
       if (droplet) droplet.classList.remove('active');
     });
 
-    // Sóng nước gợn khi click vào thẻ kính / nút bấm
     document.addEventListener('pointerdown', (e) => {
       if (!(e.target instanceof Element)) return;
       const target = e.target.closest('.droplet-btn, .droplet-surface');
@@ -891,7 +1022,6 @@
       }
     });
 
-    // Sóng nước nhẹ khi đưa chuột vào nút bấm / thẻ Flashcard
     document.addEventListener('pointerenter', (e) => {
       if (!(e.target instanceof Element)) return;
       const target = e.target.closest('.droplet-btn, #flashcardInner > div');
@@ -921,7 +1051,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
     }
 
     function launchConfetti() {
@@ -1361,7 +1491,6 @@
           const workbook = XLSX.read(data, { type: 'array' });
           const imported = [];
 
-          // Nếu file có các sheet riêng lẻ TEST 1..10 thì CHỈ đọc các sheet đó (bỏ qua sheet Tong_hop)
           const testSheetNames = workbook.SheetNames.filter((name) =>
             /^TEST[\s_-]*\d+$/i.test(name.trim())
           );
@@ -1369,7 +1498,6 @@
 
           sheetsToRead.forEach((sheetName) => {
             const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
-            // Chuẩn hóa tên TEST từ tên sheet (VD: "Test1", "TEST 1", "test_1" -> "TEST 1")
             const testMatch = sheetName.toUpperCase().match(/TEST[\s_-]*(\d+)/);
             const fallbackTest = testMatch ? `TEST ${parseInt(testMatch[1], 10)}` : 'TEST 1';
             let currentTest = fallbackTest;
@@ -1377,7 +1505,6 @@
             rows.forEach((row) => {
               if (!row || row.length < 2) return;
 
-              // Nếu trong dòng có ghi rõ tiêu đề section dạng "TEST 1" .. "TEST 10"
               const firstCell = String(row[0] || '').trim();
               const sectionMatch = firstCell.toUpperCase().match(/^TEST[\s_-]*(\d+)$/);
               if (sectionMatch && row.length <= 2) {
@@ -1385,7 +1512,6 @@
                 return;
               }
 
-              // Tự động xác định cột Tiếng Anh & Tiếng Việt (bỏ qua cột STT nếu có)
               let enIdx = 0;
               if (row.length >= 3 && !isNaN(Number(String(row[0]).trim())) && String(row[0]).trim() !== '') {
                 enIdx = 1;
@@ -1397,7 +1523,6 @@
 
               const enLower = en.toLowerCase();
               const viLower = vi.toLowerCase();
-              // Bỏ qua các dòng tiêu đề bảng (kiểm tra chính xác để không sót từ ở TEST 7)
               const isHeader =
                 enLower === 'từ vựng' ||
                 enLower === 'từ / cụm từ tiếng anh' ||
@@ -1430,7 +1555,6 @@
           saveVocab();
           applyFilters();
 
-          // Đếm nhanh số từ từng TEST để kiểm tra (mỗi TEST chuẩn = 80 từ, tổng = 800 từ)
           const countsByTest = {};
           imported.forEach((w) => {
             countsByTest[w.test] = (countsByTest[w.test] || 0) + 1;
@@ -1462,6 +1586,9 @@
       document.getElementById('themeToggleBtn').addEventListener('click', () => {
         const isDark = document.documentElement.classList.toggle('dark');
         localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+        if (window.cloudSyncHooks && window.cloudSyncHooks.isSignedIn()) {
+          window.cloudSyncHooks.scheduleSave();
+        }
       });
 
       // Tabs
@@ -1537,7 +1664,8 @@
 
       // Keyboard shortcuts for Flashcard
       document.addEventListener('keydown', (e) => {
-        if (currentTab !== 'flashcard' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        const authOpen = !document.getElementById('authModal').classList.contains('hidden');
+        if (authOpen || currentTab !== 'flashcard' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
         if (e.code === 'Space') { e.preventDefault(); flipCard(); }
         if (e.code === 'ArrowRight') nextCard();
         if (e.code === 'ArrowLeft') prevCard();
@@ -1550,5 +1678,359 @@
       switchTab('flashcard');
     });
   </script>
-</body>
+
+  <!-- =========================================================================
+       13. FIREBASE AUTHENTICATION & FIRESTORE CLOUD SYNC MODULE
+       ========================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ets-toeic-vocab-master';
+    // Firebase config cua project toeic-vocab-app-cfa2c (Web App: TOEIC Vocab App)
+    // apiKey cua Firebase Web la dinh danh cong khai cua app, khong phai secret.
+    const firebaseConfig = {
+      apiKey: "AIzaSyD-nrpSIjtV9-vj2WbFgXGbkn4jHe36F00",
+      authDomain: "toeic-vocab-app-cfa2c.firebaseapp.com",
+      projectId: "toeic-vocab-app-cfa2c",
+      storageBucket: "toeic-vocab-app-cfa2c.firebasestorage.app",
+      messagingSenderId: "501074636859",
+      appId: "1:501074636859:web:048f0ecd050ad29072ec1e"
+    };
+    const hasFirebaseConfig = true;
+
+    let app = null;
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let authMode = 'login'; // 'login' | 'register'
+    let syncTimer = null;
+
+    if (hasFirebaseConfig) {
+      try {
+        app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+      } catch (err) {
+        console.error('Lỗi khởi tạo Firebase:', err);
+      }
+    }
+
+    // Các phần tử UI Auth
+    const authModal = document.getElementById('authModal');
+    const openAuthBtn = document.getElementById('openAuthBtn');
+    const closeAuthBtn = document.getElementById('closeAuthBtn');
+    const authTabLogin = document.getElementById('authTabLogin');
+    const authTabRegister = document.getElementById('authTabRegister');
+    const authNameField = document.getElementById('authNameField');
+    const authNameInput = document.getElementById('authNameInput');
+    const authEmailInput = document.getElementById('authEmailInput');
+    const authPasswordInput = document.getElementById('authPasswordInput');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authErrorBox = document.getElementById('authErrorBox');
+    const authForm = document.getElementById('authForm');
+    const googleSignInBtn = document.getElementById('googleSignInBtn');
+    const continueGuestBtn = document.getElementById('continueGuestBtn');
+
+    const accountMenuBtn = document.getElementById('accountMenuBtn');
+    const accountDropdown = document.getElementById('accountDropdown');
+    const userAvatarEl = document.getElementById('userAvatarEl');
+    const userNameEl = document.getElementById('userNameEl');
+    const dropdownName = document.getElementById('dropdownName');
+    const dropdownEmail = document.getElementById('dropdownEmail');
+    const dropdownSyncTime = document.getElementById('dropdownSyncTime');
+    const cloudSyncBadge = document.getElementById('cloudSyncBadge');
+    const manualSyncBtn = document.getElementById('manualSyncBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    function setAuthError(msg) {
+      if (!msg) {
+        authErrorBox.classList.add('hidden');
+        authErrorBox.textContent = '';
+      } else {
+        authErrorBox.classList.remove('hidden');
+        authErrorBox.textContent = msg;
+      }
+    }
+
+    function mapFirebaseError(code) {
+      const messages = {
+        'auth/invalid-email': 'Địa chỉ email không hợp lệ.',
+        'auth/user-disabled': 'Tài khoản này đã bị vô hiệu hóa.',
+        'auth/user-not-found': 'Không tìm thấy tài khoản với email này.',
+        'auth/wrong-password': 'Mật khẩu không chính xác.',
+        'auth/invalid-credential': 'Email hoặc mật khẩu không chính xác.',
+        'auth/email-already-in-use': 'Email này đã được đăng ký trước đó.',
+        'auth/weak-password': 'Mật khẩu quá yếu (cần ít nhất 6 ký tự).',
+        'auth/popup-closed-by-user': 'Bạn đã đóng cửa sổ đăng nhập Google.',
+        'auth/network-request-failed': 'Lỗi kết nối mạng. Vui lòng thử lại.',
+        'auth/too-many-requests': 'Thao tác quá nhiều lần. Vui lòng thử lại sau ít phút.',
+        'auth/unauthorized-domain': 'Tên miền này chưa được Firebase cho phép đăng nhập. Vào Firebase Console > Authentication > Settings > Authorized domains và thêm domain của web (ví dụ: thaitimtoi.github.io, localhost). Lưu ý: mở bằng file:// cũng sẽ bị lỗi này — hãy mở qua GitHub Pages hoặc localhost.',
+        'auth/operation-not-allowed': 'Phương thức đăng nhập này chưa được bật. Vào Firebase Console > Authentication > Sign-in method và bật Email/Password + Google.',
+        'auth/popup-blocked': 'Trình duyệt đã chặn cửa sổ đăng nhập Google. Hãy cho phép popup rồi thử lại.',
+        'auth/cancelled-popup-request': 'Yêu cầu đăng nhập Google bị hủy. Vui lòng thử lại.',
+        'auth/account-exists-with-different-credential': 'Email này đã đăng ký bằng phương thức khác. Hãy đăng nhập bằng Email/Mật khẩu.',
+        'auth/invalid-api-key': 'Sai cấu hình Firebase (apiKey không hợp lệ). Kiểm tra lại firebaseConfig.',
+        'auth/configuration-not-found': 'Chưa cấu hình phương thức đăng nhập này trên Firebase Console.',
+        'auth/app-not-authorized': 'Ứng dụng chưa được Firebase Authorized domains chấp nhận cho domain hiện tại.',
+        'auth/web-storage-unsupported': 'Trình duyệt không cho lưu phiên đăng nhập (có thể do chặn cookie/storage). Hãy thử lại trên trình duyệt khác.',
+        'permission-denied': 'Firestore từ chối quyền truy cập. Kiểm tra Security Rules: chỉ chủ tài khoản (request.auth.uid == uid) mới được đọc/ghi dữ liệu của mình.'
+      };
+      if (messages[code]) return messages[code];
+      console.error('Firebase error chưa được map:', code);
+      return 'Đã xảy ra lỗi. Vui lòng kiểm tra thông tin và thử lại.' + (code ? ` (mã lỗi: ${code})` : '');
+    }
+
+    function setAuthTab(mode) {
+      authMode = mode;
+      setAuthError('');
+      if (mode === 'login') {
+        authTabLogin.className = 'droplet-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow cursor-pointer';
+        authTabRegister.className = 'droplet-btn py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer';
+        authNameField.classList.add('hidden');
+        authSubmitBtn.textContent = 'Đăng nhập';
+      } else {
+        authTabRegister.className = 'droplet-btn py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow cursor-pointer';
+        authTabLogin.className = 'droplet-btn py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 cursor-pointer';
+        authNameField.classList.remove('hidden');
+        authSubmitBtn.textContent = 'Tạo tài khoản';
+      }
+    }
+
+    function showFlex(el) { el.classList.remove('hidden'); el.classList.add('inline-flex'); }
+    function hideFlex(el) { el.classList.add('hidden'); el.classList.remove('inline-flex'); }
+
+    function updateAccountUI(user) {
+      if (user) {
+        const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Học viên');
+        const initials = displayName.trim().slice(0, 2).toUpperCase();
+        hideFlex(openAuthBtn);
+        showFlex(accountMenuBtn);
+        showFlex(cloudSyncBadge);
+
+        userAvatarEl.textContent = initials;
+        userNameEl.textContent = displayName;
+        dropdownName.textContent = displayName;
+        dropdownEmail.textContent = user.email || 'Tài khoản đám mây';
+      } else {
+        showFlex(openAuthBtn);
+        hideFlex(accountMenuBtn);
+        accountDropdown.classList.add('hidden');
+        hideFlex(cloudSyncBadge);
+      }
+    }
+
+    function getUserDocRef(uid) {
+      return doc(db, 'artifacts', appId, 'users', uid, 'data', 'userState');
+    }
+
+    async function saveToCloud(showNotification = false) {
+      if (!currentUser || !db) return;
+      try {
+        const isDark = document.documentElement.classList.contains('dark');
+        const payload = {
+          progressMap: progressMap || {},
+          vocabData: Array.isArray(vocabData) && vocabData.length > 0 ? vocabData : DEFAULT_VOCAB,
+          theme: isDark ? 'dark' : 'light',
+          updatedAt: new Date().toISOString()
+        };
+        await setDoc(getUserDocRef(currentUser.uid), payload, { merge: true });
+        const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        dropdownSyncTime.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Đã đồng bộ lúc ${timeStr}</span>`;
+        if (showNotification) showToast('Đã đồng bộ dữ liệu lên đám mây!');
+      } catch (err) {
+        console.error('Lỗi lưu Firestore:', err);
+        if (showNotification) showToast(mapFirebaseError(err.code) || 'Không thể đồng bộ dữ liệu lúc này.');
+      }
+    }
+
+    function scheduleCloudSave() {
+      if (!currentUser || !db) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        saveToCloud(false);
+      }, 900);
+    }
+
+    async function loadFromCloudAndMerge(user) {
+      if (!db || !user) return;
+      try {
+        const ref = getUserDocRef(user.uid);
+        const snap = await getDoc(ref);
+
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data.vocabData && Array.isArray(data.vocabData) && data.vocabData.length > 0) {
+            vocabData = data.vocabData;
+            localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(vocabData));
+          }
+          if (data.progressMap && typeof data.progressMap === 'object') {
+            progressMap = data.progressMap;
+            localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progressMap));
+          }
+          if (data.theme === 'dark') {
+            document.documentElement.classList.add('dark');
+            localStorage.setItem(STORAGE_KEY_THEME, 'dark');
+          } else if (data.theme === 'light') {
+            document.documentElement.classList.remove('dark');
+            localStorage.setItem(STORAGE_KEY_THEME, 'light');
+          }
+          applyFilters();
+          const timeStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+          dropdownSyncTime.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Đã tải dữ liệu lúc ${timeStr}</span>`;
+          showToast(`Chào mừng trở lại, ${user.displayName || 'bạn'}! Đã đồng bộ dữ liệu.`);
+        } else {
+          // Tài khoản mới: tự động chuyển dữ liệu localStorage hiện có lên đám mây
+          await saveToCloud(false);
+          showToast('Đã tạo tài khoản và lưu tiến độ hiện tại lên đám mây!');
+        }
+      } catch (err) {
+        console.error('Lỗi tải dữ liệu từ Firestore:', err);
+        showToast('Đang dùng dữ liệu tạm trên máy (lỗi kết nối đám mây).');
+      }
+    }
+
+    // Gắn hook cho phần code chính
+    window.cloudSyncHooks = {
+      isSignedIn: () => Boolean(currentUser && db),
+      scheduleSave: scheduleCloudSave
+    };
+
+    if (auth) {
+      onAuthStateChanged(auth, async (user) => {
+        currentUser = user;
+        updateAccountUI(user);
+        if (user) {
+          await loadFromCloudAndMerge(user);
+        }
+      });
+    }
+
+    // Mở/đóng Auth Modal
+    openAuthBtn.addEventListener('click', () => {
+      setAuthTab('login');
+      authModal.classList.remove('hidden');
+    });
+    closeAuthBtn.addEventListener('click', () => authModal.classList.add('hidden'));
+    continueGuestBtn.addEventListener('click', () => {
+      authModal.classList.add('hidden');
+      showToast('Bạn đang dùng chế độ tạm (lưu trên trình duyệt).');
+    });
+    authModal.addEventListener('click', (e) => {
+      if (e.target.id === 'authModal') authModal.classList.add('hidden');
+    });
+
+    authTabLogin.addEventListener('click', () => setAuthTab('login'));
+    authTabRegister.addEventListener('click', () => setAuthTab('register'));
+
+    // Xử lý submit Email/Password
+    authForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setAuthError('');
+
+      if (!auth) {
+        setAuthError('Chưa cấu hình kết nối đám mây. Bạn có thể chọn "Dùng tạm không đăng nhập".');
+        return;
+      }
+
+      const email = authEmailInput.value.trim();
+      const password = authPasswordInput.value;
+      const name = authNameInput.value.trim();
+
+      if (!email || !email.includes('@')) {
+        setAuthError('Vui lòng nhập địa chỉ email hợp lệ.');
+        return;
+      }
+      if (!password || password.length < 6) {
+        setAuthError('Mật khẩu cần có ít nhất 6 ký tự.');
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      const originalText = authSubmitBtn.textContent;
+      authSubmitBtn.textContent = 'Đang xử lý...';
+
+      try {
+        if (authMode === 'login') {
+          await signInWithEmailAndPassword(auth, email, password);
+        } else {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          if (name && cred.user) {
+            await updateProfile(cred.user, { displayName: name });
+            updateAccountUI(cred.user);
+          }
+        }
+        authModal.classList.add('hidden');
+        authForm.reset();
+        launchConfetti();
+      } catch (err) {
+        console.error('Lỗi đăng nhập/đăng ký:', err);
+        setAuthError(mapFirebaseError(err.code));
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitBtn.textContent = originalText;
+      }
+    });
+
+    // Google Sign-In
+    googleSignInBtn.addEventListener('click', async () => {
+      setAuthError('');
+      if (!auth) {
+        setAuthError('Chưa cấu hình kết nối đám mây. Bạn có thể chọn "Dùng tạm không đăng nhập".');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        await signInWithPopup(auth, provider);
+        authModal.classList.add('hidden');
+        launchConfetti();
+      } catch (err) {
+        console.error('Lỗi đăng nhập Google:', err);
+        setAuthError(mapFirebaseError(err.code));
+      }
+    });
+
+    // Dropdown Tài khoản
+    accountMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      accountDropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#accountWrapper')) {
+        accountDropdown.classList.add('hidden');
+      }
+    });
+
+    manualSyncBtn.addEventListener('click', async () => {
+      accountDropdown.classList.add('hidden');
+      await saveToCloud(true);
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      accountDropdown.classList.add('hidden');
+      if (!auth) return;
+      try {
+        await signOut(auth);
+        showToast('Đã đăng xuất. Dữ liệu vẫn được lưu trên trình duyệt.');
+      } catch (err) {
+        showToast('Không thể đăng xuất lúc này.');
+      }
+    });
+  </script>
+<script>window.__CF$cv$params={r:'a6b91388fff209c4',t:'MTc5NzU0MzUyMg==',u:'01a285f171d672c188403785ee561de8',ut:'Cv5Yb3wZvGkEUXbsr4D9vHE-W38Rmu4Ef9PX1UOFa_DBcQr7p5f55DBX6rXTk3D3rx1z1hOQe2-WttW4jQnLjYG7hKHqZyjpptAbcxLZBRRLFAdAzzp000LA-9NTnP4VRNPFC-GRsP1ME4hH0uqWRjHB3iPuq-oNaNaYQo0lnTuq7PO0hMaJh26dyHhvSP_yXg',i:60};(function(){if(!document.body)return;var l=window.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/precursor/main.js?ray=a6b91388fff209c4',s=document.createElement('script');s.src=o?new URL(u,o).href:u;document.head.appendChild(s);})();</script></body>
 </html>
