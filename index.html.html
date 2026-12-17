@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ETS TOEIC LC 10 TEST – Vocab Master (Liquid Glass)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- SheetJS (xlsx) để đọc file Excel (.xlsx) trực tiếp trên trình duyệt -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.52);
+      --glass-bg-strong: rgba(255, 255, 255, 0.68);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-shadow: 0 12px 36px -8px rgba(31, 38, 135, 0.14), inset 0 1px 0 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 0 rgba(255, 255, 255, 0.25);
+      --droplet-sheen: rgba(255, 255, 255, 0.72);
+      --droplet-ring: rgba(14, 165, 233, 0.22);
+      --ripple-color: rgba(255, 255, 255, 0.68);
+    }
+
+    .dark {
+      --glass-bg: rgba(15, 23, 42, 0.48);
+      --glass-bg-strong: rgba(15, 23, 42, 0.64);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-shadow: 0 16px 42px -10px rgba(0, 0, 0, 0.52), inset 0 1px 0 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 0 rgba(255, 255, 255, 0.06);
+      --droplet-sheen: rgba(186, 230, 253, 0.26);
+      --droplet-ring: rgba(56, 189, 248, 0.28);
+      --ripple-color: rgba(186, 230, 253, 0.32);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ===== Aurora Liquid Blobs Background ===== */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e0f2fe 0%, #f5f3ff 35%, #fce7f3 70%, #e0e7ff 100%);
+      transition: background 0.4s ease;
+    }
+    .dark .aurora-bg {
+      background: linear-gradient(135deg, #060b19 0%, #0f172a 40%, #1e1038 75%, #07192d 100%);
+    }
+    .liquid-blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.62;
+      animation: floatBlob 18s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+    .dark .liquid-blob {
+      opacity: 0.42;
+      filter: blur(85px);
+    }
+    .blob-1 {
+      width: 46vw; height: 46vw; max-width: 620px; max-height: 620px;
+      top: -12%; left: -8%;
+      background: radial-gradient(circle, #38bdf8, #818cf8);
+      animation-duration: 20s;
+    }
+    .blob-2 {
+      width: 44vw; height: 44vw; max-width: 580px; max-height: 580px;
+      bottom: -14%; right: -6%;
+      background: radial-gradient(circle, #f472b6, #a855f7);
+      animation-duration: 23s;
+      animation-delay: -5s;
+    }
+    .blob-3 {
+      width: 36vw; height: 36vw; max-width: 480px; max-height: 480px;
+      top: 38%; left: 32%;
+      background: radial-gradient(circle, #2dd4bf, #60a5fa);
+      animation-duration: 17s;
+      animation-delay: -8s;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(5vw, -4vh) scale(1.08); }
+      100% { transform: translate(-4vw, 6vh) scale(0.95); }
+    }
+
+    /* ===== Liquid Glass Surface & Interactive Water Droplet Lens ===== */
+    .liquid-glass {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px) saturate(185%);
+      -webkit-backdrop-filter: blur(22px) saturate(185%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+      transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.32s ease,
+                  border-color 0.3s ease;
+    }
+    .liquid-glass-strong {
+      background: var(--glass-bg-strong);
+    }
+
+    /* Thấu kính giọt nước di chuyển theo con trỏ chuột */
+    .droplet-surface {
+      position: relative;
+      overflow: hidden;
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.3s ease,
+                  border-color 0.3s ease;
+    }
+    .droplet-surface::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      z-index: 2;
+      background:
+        radial-gradient(circle 130px at var(--mouse-x) var(--mouse-y),
+          var(--droplet-sheen) 0%,
+          rgba(255, 255, 255, 0.14) 36%,
+          transparent 72%),
+        radial-gradient(circle 66px at var(--mouse-x) var(--mouse-y),
+          transparent 66%,
+          var(--droplet-ring) 84%,
+          transparent 100%);
+    }
+    .droplet-surface:hover::before {
+      opacity: 1;
+    }
+    /* Căng mặt ngoài giọt nước (Squishy spring morph) */
+    .droplet-hover-lift:hover {
+      transform: translateY(-2px) scale(1.012);
+    }
+    .droplet-hover-lift:active {
+      transform: translateY(0px) scale(0.978);
+    }
+    .droplet-btn {
+      position: relative;
+      overflow: hidden;
+      --mouse-x: 50%;
+      --mouse-y: 50%;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  box-shadow 0.25s ease,
+                  background-color 0.25s ease;
+    }
+    .droplet-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      background: radial-gradient(circle 75px at var(--mouse-x) var(--mouse-y),
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.12) 45%,
+        transparent 75%);
+    }
+    .droplet-btn:hover::before {
+      opacity: 1;
+    }
+    .droplet-btn:hover {
+      transform: translateY(-1.5px) scale(1.028);
+    }
+    .droplet-btn:active {
+      transform: scale(0.955);
+    }
+
+    /* Hiệu ứng sóng nước gợn (Water Ripple Wave) */
+    .water-ripple {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle,
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(255, 255, 255, 0.35) 58%,
+        var(--ripple-color) 76%,
+        transparent 100%);
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.55), 0 0 8px rgba(56, 189, 248, 0.25);
+      animation: waterRippleExpand 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 3;
+    }
+    @keyframes waterRippleExpand {
+      0% {
+        transform: translate(-50%, -50%) scale(0);
+        opacity: 0.9;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* Con trỏ giọt nước từ tính nhẹ nhàng trên nền */
+    #ambientDroplet {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 32% 30%,
+        rgba(255, 255, 255, 0.85) 0%,
+        rgba(186, 230, 253, 0.25) 45%,
+        rgba(56, 189, 248, 0.08) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.22), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(2px);
+      transition: width 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  height 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+                  opacity 0.25s ease;
+    }
+    #ambientDroplet.active {
+      opacity: 0.85;
+    }
+    #ambientDroplet.expanded {
+      width: 44px;
+      height: 44px;
+      opacity: 0.55;
+    }
+    @media (hover: none), (pointer: coarse) {
+      #ambientDroplet {
+        display: none !important;
+      }
+    }
+
+    /* ===== 3D Flashcard Flip ===== */
+    .perspective-1200 {
+      perspective: 1200px;
+    }
+    .transform-style-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.55); }
+  </style>
+</head>
+<body class="text-slate-900 dark:text-slate-50 antialiased min-h-screen flex flex-col">
+
+  <!-- Nền Aurora Liquid Blobs -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="liquid-blob blob-1"></div>
+    <div class="liquid-blob blob-2"></div>
+    <div class="liquid-blob blob-3"></div>
+  </div>
+
+  <!-- Con trỏ giọt nước từ tính nhẹ nhàng -->
+  <div id="ambientDroplet" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3">
+    <div class="max-w-7xl mx-auto liquid-glass liquid-glass-strong droplet-surface rounded-3xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 relative z-10">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500 via-indigo-500 to-fuchsia-500 text-white flex items-center justify-center shadow-lg shadow-indigo-500/30 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-sky-600 via-indigo-600 to-fuchsia-600 dark:from-sky-300 dark:via-indigo-300 dark:to-fuchsia-300 bg-clip-text text-transparent truncate">
+            ETS TOEIC LC 10 TEST
+          </h1>
+          <p class="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 truncate">
+            Vocab Master • <span id="headerTotalWords">90</span> từ vựng
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 relative z-10">
+        <button id="openImportBtn" class="droplet-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-500/90 to-indigo-600/90 text-white shadow-md shadow-indigo-500/25 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span class="hidden sm:inline">Nhập Excel/CSV</span>
+        </button>
+
+        <button id="themeToggleBtn" aria-label="Chuyển giao diện Sáng/Tối" class="droplet-btn p-2.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/70 dark:border-white/15 cursor-pointer">
+          <svg class="w-5 h-5 hidden dark:block text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden text-indigo-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Floating Pill Navigation -->
+    <nav class="flex flex-wrap items-center justify-between gap-3">
+      <div class="liquid-glass droplet-surface inline-flex p-1.5 rounded-full w-full sm:w-auto overflow-x-auto gap-1">
+        <button data-tab="flashcard" class="tab-btn droplet-btn relative z-10 flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          Flashcard
+        </button>
+        <button data-tab="quiz" class="tab-btn droplet-btn relative z-10 flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Trắc nghiệm
+        </button>
+        <button data-tab="list" class="tab-btn droplet-btn relative z-10 flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+          Từ điển mini
+        </button>
+        <button data-tab="stats" class="tab-btn droplet-btn relative z-10 flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          Thống kê
+        </button>
+      </div>
+
+      <!-- Mini overall progress pill -->
+      <div class="hidden md:flex liquid-glass droplet-surface droplet-hover-lift items-center gap-3 px-4 py-2.5 rounded-full">
+        <span class="relative z-10 text-xs font-bold text-slate-600 dark:text-slate-300">Tiến độ:</span>
+        <div class="relative z-10 w-28 h-2.5 bg-white/50 dark:bg-slate-800/70 rounded-full overflow-hidden border border-white/50 dark:border-white/10">
+          <div id="miniProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-fuchsia-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span id="miniProgressText" class="relative z-10 text-xs font-extrabold text-indigo-700 dark:text-sky-300">0%</span>
+      </div>
+    </nav>
+
+    <!-- Bộ lọc thông minh (Filters) -->
+    <section id="filterSection" class="liquid-glass droplet-surface rounded-3xl p-4 sm:p-5">
+      <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Search -->
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="Tìm từ tiếng Anh hoặc nghĩa tiếng Việt..." class="w-full pl-10 pr-4 py-2.5 text-sm font-medium rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-white/70 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400 transition" />
+        </div>
+
+        <!-- Test filter -->
+        <div class="md:col-span-3">
+          <select id="testFilter" class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-white/70 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400 transition cursor-pointer">
+            <option value="ALL">Tất cả TEST (1–10)</option>
+            <option value="TEST 1">TEST 1</option>
+            <option value="TEST 2">TEST 2</option>
+            <option value="TEST 3">TEST 3</option>
+            <option value="TEST 4">TEST 4</option>
+            <option value="TEST 5">TEST 5</option>
+            <option value="TEST 6">TEST 6</option>
+            <option value="TEST 7">TEST 7</option>
+            <option value="TEST 8">TEST 8</option>
+            <option value="TEST 9">TEST 9</option>
+            <option value="TEST 10">TEST 10</option>
+          </select>
+        </div>
+
+        <!-- Status filter -->
+        <div class="md:col-span-3">
+          <select id="statusFilter" class="w-full px-3.5 py-2.5 text-sm font-semibold rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-white/70 dark:border-white/15 focus:outline-none focus:ring-2 focus:ring-sky-400 transition cursor-pointer">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="UNMASTERED">Chưa thuộc</option>
+            <option value="MASTERED">Đã thuộc</option>
+            <option value="STARRED">Đánh dấu sao ⭐</option>
+          </select>
+        </div>
+
+        <!-- Reset filter -->
+        <div class="md:col-span-1 flex items-center justify-end">
+          <button id="resetFilterBtn" title="Xóa bộ lọc" class="droplet-btn w-full md:w-auto p-2.5 rounded-2xl bg-white/60 dark:bg-slate-900/60 border border-white/70 dark:border-white/15 text-slate-700 dark:text-slate-200 cursor-pointer flex items-center justify-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="relative z-10 mt-3 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+        <span>Đang hiển thị <strong id="filteredCount" class="text-slate-900 dark:text-white font-extrabold">0</strong> từ vựng</span>
+        <span class="hidden sm:inline">Phím tắt: <kbd class="px-1.5 py-0.5 rounded-lg bg-white/60 dark:bg-slate-800/70 border border-white/60 dark:border-white/15 font-mono">Space</kbd> lật • <kbd class="px-1.5 py-0.5 rounded-lg bg-white/60 dark:bg-slate-800/70 border border-white/60 dark:border-white/15 font-mono">←</kbd><kbd class="px-1.5 py-0.5 rounded-lg bg-white/60 dark:bg-slate-800/70 border border-white/60 dark:border-white/15 font-mono">→</kbd> chuyển • <kbd class="px-1.5 py-0.5 rounded-lg bg-white/60 dark:bg-slate-800/70 border border-white/60 dark:border-white/15 font-mono">1</kbd><kbd class="px-1.5 py-0.5 rounded-lg bg-white/60 dark:bg-slate-800/70 border border-white/60 dark:border-white/15 font-mono">2</kbd><kbd class="px-1.5 py-0.5 rounded-lg bg-white/60 dark:bg-slate-800/70 border border-white/60 dark:border-white/15 font-mono">3</kbd> đánh dấu</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: FLASHCARD 3D -->
+    <section id="tab-flashcard" class="tab-panel space-y-5">
+      <div id="fcEmptyState" class="hidden liquid-glass droplet-surface rounded-3xl p-12 text-center">
+        <div class="relative z-10 space-y-3">
+          <div class="text-4xl">💧</div>
+          <h3 class="text-lg font-extrabold">Không tìm thấy từ vựng phù hợp</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300">Hãy thử đổi bộ lọc TEST, trạng thái hoặc từ khóa tìm kiếm.</p>
+          <button onclick="resetFilters()" class="droplet-btn px-5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-sm font-bold shadow-md cursor-pointer">Đặt lại bộ lọc</button>
+        </div>
+      </div>
+
+      <div id="fcContainer" class="max-w-2xl mx-auto space-y-5">
+        <!-- Counter & Shuffle -->
+        <div class="flex items-center justify-between px-1">
+          <span class="text-sm font-bold text-slate-700 dark:text-slate-200">
+            Thẻ <span id="fcCurrentIndex" class="text-indigo-700 dark:text-sky-300">1</span> / <span id="fcTotalCount">0</span>
+          </span>
+          <button id="shuffleBtn" class="droplet-btn liquid-glass inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold cursor-pointer">
+            <svg class="w-4 h-4 text-sky-600 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h4l4 8-4 8H4m16-16h-4l-2 4m6 8h-4l-2-4"/></svg>
+            Trộn thẻ
+          </button>
+        </div>
+
+        <!-- 3D Card -->
+        <div class="perspective-1200 w-full h-80 sm:h-96 cursor-pointer" id="flashcardBox">
+          <div id="flashcardInner" class="relative w-full h-full transform-style-3d">
+            <!-- Front -->
+            <div class="backface-hidden absolute inset-0 liquid-glass liquid-glass-strong droplet-surface droplet-hover-lift rounded-[2rem] p-6 sm:p-9 flex flex-col justify-between">
+              <div class="relative z-10 flex items-center justify-between">
+                <span id="fcTestBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-white/70 dark:bg-white/10 text-indigo-700 dark:text-sky-300 border border-white/60 dark:border-white/15">TEST 1</span>
+                <div class="flex items-center gap-1.5">
+                  <span id="fcMasteredBadge" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-400/30">Đã thuộc</span>
+                  <button id="fcStarBtn" title="Đánh dấu sao (phím 3)" class="droplet-btn p-2 rounded-full bg-white/50 dark:bg-white/10 border border-white/50 dark:border-white/10 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="relative z-10 text-center space-y-5">
+                <h2 id="fcEnglish" class="text-4xl sm:text-5xl font-black tracking-tight text-slate-900 dark:text-white break-words">sweep</h2>
+                <div class="flex items-center justify-center gap-2.5">
+                  <button id="fcSpeakBtn" class="droplet-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-bold bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-lg shadow-indigo-500/25 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    Nghe (1.0x)
+                  </button>
+                  <button id="fcSpeakSlowBtn" class="droplet-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-white/65 dark:bg-white/10 border border-white/60 dark:border-white/15 cursor-pointer">
+                    Chậm (0.7x)
+                  </button>
+                </div>
+              </div>
+
+              <p class="relative z-10 text-center text-xs font-semibold text-slate-500 dark:text-slate-300">Chạm hoặc nhấn Space để lật mặt sau xem nghĩa</p>
+            </div>
+
+            <!-- Back -->
+            <div class="backface-hidden rotate-y-180 absolute inset-0 droplet-surface droplet-hover-lift rounded-[2rem] p-6 sm:p-9 flex flex-col justify-between text-white border border-white/40 shadow-2xl" style="background: linear-gradient(135deg, rgba(14,165,233,0.88) 0%, rgba(99,102,241,0.9) 55%, rgba(168,85,247,0.88) 100%); backdrop-filter: blur(24px);">
+              <div class="relative z-10 flex items-center justify-between">
+                <span id="fcBackTestBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-white/25 backdrop-blur-md">TEST 1</span>
+                <span class="text-xs font-bold text-sky-100">Nghĩa tiếng Việt</span>
+              </div>
+
+              <div class="relative z-10 text-center space-y-3">
+                <p id="fcBackEnglish" class="text-lg font-bold text-sky-100">sweep</p>
+                <h2 id="fcVietnamese" class="text-3xl sm:text-4xl font-black leading-tight break-words">quét sàn</h2>
+              </div>
+
+              <p class="relative z-10 text-center text-xs font-semibold text-sky-100/90">Chạm hoặc nhấn Space để lật lại mặt trước</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Progress Bar -->
+        <div class="w-full h-2 liquid-glass rounded-full overflow-hidden">
+          <div id="fcDeckProgressBar" class="h-full bg-gradient-to-r from-sky-400 via-indigo-500 to-fuchsia-500 transition-all duration-300" style="width: 1%"></div>
+        </div>
+
+        <!-- Flashcard Controls -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <button id="fcPrevBtn" class="droplet-btn liquid-glass py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Trước
+          </button>
+          <button id="fcReviewBtn" class="droplet-btn py-3 px-4 rounded-2xl bg-amber-400/25 dark:bg-amber-500/20 border border-amber-400/50 text-amber-800 dark:text-amber-200 font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer backdrop-blur-md">
+            Chưa thuộc (1)
+          </button>
+          <button id="fcMasterBtn" class="droplet-btn py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-1.5 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            Đã thuộc (2)
+          </button>
+          <button id="fcNextBtn" class="droplet-btn liquid-glass py-3 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+            Sau
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: QUIZ -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-5">
+      <div class="max-w-2xl mx-auto space-y-5">
+        <div class="liquid-glass droplet-surface rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="relative z-10 flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Chế độ:</span>
+            <select id="quizModeSelect" class="px-3 py-1.5 text-xs sm:text-sm font-bold rounded-xl bg-white/65 dark:bg-slate-900/65 border border-white/60 dark:border-white/15 focus:outline-none cursor-pointer">
+              <option value="EN_TO_VI">Anh → Việt</option>
+              <option value="VI_TO_EN">Việt → Anh</option>
+            </select>
+          </div>
+          <div class="relative z-10 flex items-center gap-2.5 text-xs sm:text-sm font-extrabold">
+            <span class="px-3 py-1.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-sky-300 border border-indigo-400/25">Điểm: <span id="quizScore">0</span></span>
+            <span class="px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-400/25">🔥 <span id="quizStreak">0</span></span>
+            <button id="quizRestartBtn" class="droplet-btn px-3 py-1.5 rounded-full bg-white/65 dark:bg-white/10 border border-white/60 dark:border-white/15 cursor-pointer">Làm lại</button>
+          </div>
+        </div>
+
+        <div id="quizCard" class="liquid-glass liquid-glass-strong droplet-surface rounded-[2rem] p-6 sm:p-8 space-y-6">
+          <div class="relative z-10 flex items-center justify-between">
+            <span id="quizTestBadge" class="px-3.5 py-1 rounded-full text-xs font-extrabold bg-white/70 dark:bg-white/10 text-indigo-700 dark:text-sky-300">TEST 1</span>
+            <span id="quizProgressLabel" class="text-xs font-bold text-slate-600 dark:text-slate-300">Câu 1 / 10</span>
+          </div>
+
+          <div class="relative z-10 text-center space-y-3 py-2">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" id="quizPromptHint">Chọn nghĩa tiếng Việt đúng</p>
+            <h2 id="quizQuestion" class="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white break-words">—</h2>
+            <button id="quizSpeakBtn" class="droplet-btn inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold bg-white/65 dark:bg-white/10 border border-white/60 dark:border-white/15 cursor-pointer">
+              <svg class="w-4 h-4 text-sky-600 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+              Nghe phát âm
+            </button>
+          </div>
+
+          <div id="quizOptions" class="relative z-10 grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <div class="relative z-10 flex justify-end pt-1">
+            <button id="quizNextBtn" class="hidden droplet-btn px-5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-sm font-bold shadow-lg cursor-pointer">
+              Câu tiếp theo →
+            </button>
+          </div>
+        </div>
+
+        <div id="quizFinishCard" class="hidden liquid-glass liquid-glass-strong droplet-surface rounded-[2rem] p-8 text-center space-y-4">
+          <div class="relative z-10 space-y-4">
+            <div class="text-5xl">🎉</div>
+            <h3 class="text-2xl font-black">Hoàn thành bài trắc nghiệm!</h3>
+            <p class="text-slate-700 dark:text-slate-200 font-medium">
+              Bạn đạt <strong id="quizFinalScore" class="text-indigo-700 dark:text-sky-300">0</strong> điểm (Streak cao nhất: <strong id="quizBestStreak">0</strong>).
+            </p>
+            <div id="quizWrongReview" class="hidden text-left mt-4 space-y-2 border-t border-white/40 dark:border-white/10 pt-4">
+              <h4 class="text-sm font-bold text-rose-600 dark:text-rose-400">Các từ làm sai cần ôn lại:</h4>
+              <div id="quizWrongList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+            </div>
+            <button onclick="startQuiz()" class="droplet-btn px-6 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold shadow-lg cursor-pointer">Chơi lại ngay</button>
+          </div>
+        </div>
+
+        <div id="quizNotEnough" class="hidden liquid-glass droplet-surface rounded-3xl p-10 text-center">
+          <p class="relative z-10 text-slate-700 dark:text-slate-200 font-semibold">Cần ít nhất <strong>4 từ vựng</strong> trong bộ lọc hiện tại để tạo câu hỏi trắc nghiệm.</p>
+          <button onclick="resetFilters()" class="relative z-10 mt-4 droplet-btn px-5 py-2.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-sm font-bold cursor-pointer">Đặt lại bộ lọc</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TỪ ĐIỂN MINI (Dạng lưới thẻ kính) -->
+    <section id="tab-list" class="tab-panel hidden">
+      <div id="vocabGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="listEmpty" class="hidden liquid-glass rounded-3xl p-10 text-center font-semibold text-slate-600 dark:text-slate-300">
+        Không có từ vựng nào khớp với bộ lọc hiện tại.
+      </div>
+    </section>
+
+    <!-- TAB 4: THỐNG KÊ -->
+    <section id="tab-stats" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="liquid-glass droplet-surface droplet-hover-lift rounded-3xl p-5">
+          <p class="relative z-10 text-xs font-bold text-slate-600 dark:text-slate-300">Tổng số từ</p>
+          <p id="statTotal" class="relative z-10 text-3xl font-black mt-1">0</p>
+        </div>
+        <div class="liquid-glass droplet-surface droplet-hover-lift rounded-3xl p-5">
+          <p class="relative z-10 text-xs font-bold text-emerald-700 dark:text-emerald-300">Đã thuộc</p>
+          <p id="statMastered" class="relative z-10 text-3xl font-black text-emerald-600 dark:text-emerald-400 mt-1">0</p>
+        </div>
+        <div class="liquid-glass droplet-surface droplet-hover-lift rounded-3xl p-5">
+          <p class="relative z-10 text-xs font-bold text-amber-700 dark:text-amber-300">Cần ôn lại</p>
+          <p id="statReview" class="relative z-10 text-3xl font-black text-amber-600 dark:text-amber-400 mt-1">0</p>
+        </div>
+        <div class="liquid-glass droplet-surface droplet-hover-lift rounded-3xl p-5">
+          <p class="relative z-10 text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300">Đánh dấu sao</p>
+          <p id="statStarred" class="relative z-10 text-3xl font-black text-fuchsia-600 dark:text-fuchsia-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Vòng tròn tiến độ -->
+        <div class="liquid-glass liquid-glass-strong droplet-surface rounded-[2rem] p-6 flex flex-col items-center justify-center text-center">
+          <h3 class="relative z-10 text-base font-extrabold mb-4">Tiến độ tổng thể</h3>
+          <div class="relative z-10 w-40 h-40">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(148,163,184,0.25)" stroke-width="12" />
+              <circle id="progressRing" cx="60" cy="60" r="50" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" class="transition-all duration-700" />
+              <defs>
+                <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#0ea5e9" />
+                  <stop offset="50%" stop-color="#6366f1" />
+                  <stop offset="100%" stop-color="#d946ef" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="ringPercent" class="text-3xl font-black bg-gradient-to-r from-sky-600 to-fuchsia-600 dark:from-sky-300 dark:to-fuchsia-300 bg-clip-text text-transparent">0%</span>
+              <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">Hoàn thành</span>
+            </div>
+          </div>
+          <button id="resetProgressBtn" class="relative z-10 mt-5 droplet-btn px-4 py-2 rounded-2xl text-xs font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-400/30 cursor-pointer">
+            Đặt lại tiến độ học
+          </button>
+        </div>
+
+        <!-- Biểu đồ cột kính 10 TEST -->
+        <div class="lg:col-span-2 liquid-glass liquid-glass-strong droplet-surface rounded-[2rem] p-6">
+          <h3 class="relative z-10 text-base font-extrabold mb-4">Tiến độ theo từng TEST (1–10)</h3>
+          <div id="testStatsBars" class="relative z-10 space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Nhập Excel / CSV -->
+  <div id="importModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm">
+    <div class="liquid-glass liquid-glass-strong droplet-surface rounded-[2rem] max-w-md w-full p-6 space-y-4">
+      <div class="relative z-10 flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">Nhập dữ liệu Excel / CSV</h3>
+        <button id="closeImportBtn" class="droplet-btn p-1.5 rounded-full bg-white/50 dark:bg-white/10 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <p class="relative z-10 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        Tải trực tiếp file <strong>ETS_TOEIC_LC_10_TEST.xlsx</strong> (trọn bộ 800 từ) hoặc file <code>.csv</code>. Hệ thống tự động nhận diện các sheet <strong>TEST 1..10</strong> và cột từ vựng / nghĩa tiếng Việt.
+      </p>
+      <label class="relative z-10 block border-2 border-dashed border-sky-400/60 hover:border-sky-500 rounded-2xl p-6 text-center cursor-pointer bg-white/40 dark:bg-slate-900/40 transition">
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+        <div class="text-3xl mb-2">📂</div>
+        <p class="text-sm font-bold text-indigo-700 dark:text-sky-300">Chọn file Excel / CSV từ máy</p>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Hỗ trợ .xlsx, .xls, .csv</p>
+      </label>
+      <div id="importStatus" class="hidden relative z-10 text-xs font-bold p-3 rounded-xl"></div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo (thay cho alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-2xl liquid-glass liquid-glass-strong text-xs sm:text-sm font-bold shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU MẪU ĐẦY ĐỦ TỪ ETS_TOEIC_LC_10_TEST.xlsx (90 từ tiêu biểu 10 TEST)
+    // =========================================================================
+    const DEFAULT_VOCAB = [
+      { test: 'TEST 1', stt: 1, en: 'sweep', vi: 'quét sàn, quét dọn' },
+      { test: 'TEST 1', stt: 2, en: 'examine', vi: 'kiểm tra, xem xét kỹ' },
+      { test: 'TEST 1', stt: 3, en: 'lounge', vi: 'phòng chờ, ghế dài thư giãn' },
+      { test: 'TEST 1', stt: 4, en: 'exterior', vi: 'bên ngoài, ngoại thất' },
+      { test: 'TEST 1', stt: 5, en: 'furniture', vi: 'đồ nội thất' },
+      { test: 'TEST 1', stt: 6, en: 'shed', vi: 'nhà kho nhỏ, lán' },
+      { test: 'TEST 1', stt: 7, en: 'luggage', vi: 'hành lý' },
+      { test: 'TEST 1', stt: 8, en: 'barrier', vi: 'rào chắn' },
+      { test: 'TEST 1', stt: 9, en: 'stairway', vi: 'cầu thang bộ' },
+
+      { test: 'TEST 2', stt: 1, en: 'browse', vi: 'xem lướt qua (hàng hóa, sách)' },
+      { test: 'TEST 2', stt: 2, en: 'aisle', vi: 'lối đi giữa các dãy hàng/ghế' },
+      { test: 'TEST 2', stt: 3, en: 'ingredient', vi: 'nguyên liệu nấu ăn' },
+      { test: 'TEST 2', stt: 4, en: 'clothing', vi: 'quần áo, trang phục' },
+      { test: 'TEST 2', stt: 5, en: 'measure', vi: 'đo lường, kích thước' },
+      { test: 'TEST 2', stt: 6, en: 'warehouse', vi: 'nhà kho lớn' },
+      { test: 'TEST 2', stt: 7, en: 'maintenance', vi: 'sự bảo trì, bảo dưỡng' },
+      { test: 'TEST 2', stt: 8, en: 'proposal', vi: 'bản đề xuất' },
+      { test: 'TEST 2', stt: 9, en: 'disrepair', vi: 'tình trạng xuống cấp, hư hỏng' },
+
+      { test: 'TEST 3', stt: 1, en: 'drape', vi: 'phủ, vắt lên (vải/rèm)' },
+      { test: 'TEST 3', stt: 2, en: 'countertop', vi: 'mặt bàn bếp / mặt quầy' },
+      { test: 'TEST 3', stt: 3, en: 'groceries', vi: 'hàng tạp hóa, thực phẩm' },
+      { test: 'TEST 3', stt: 4, en: 'rake', vi: 'cào lá / cái cào' },
+      { test: 'TEST 3', stt: 5, en: 'refund', vi: 'hoàn tiền / tiền hoàn lại' },
+      { test: 'TEST 3', stt: 6, en: 'legal', vi: 'thuộc pháp lý, hợp pháp' },
+      { test: 'TEST 3', stt: 7, en: 'counsel', vi: 'luật sư, cố vấn pháp lý' },
+      { test: 'TEST 3', stt: 8, en: 'present', vi: 'trình bày, có mặt' },
+      { test: 'TEST 3', stt: 9, en: 'handle', vi: 'xử lý, tay cầm' },
+
+      { test: 'TEST 4', stt: 1, en: 'distribute', vi: 'phân phát, phân phối' },
+      { test: 'TEST 4', stt: 2, en: 'intersection', vi: 'ngã tư, giao lộ' },
+      { test: 'TEST 4', stt: 3, en: 'canopy', vi: 'mái che, tán cây' },
+      { test: 'TEST 4', stt: 4, en: 'lean against', vi: 'dựa vào, tựa vào' },
+      { test: 'TEST 4', stt: 5, en: 'pile', vi: 'chồng, đống' },
+      { test: 'TEST 4', stt: 6, en: 'auditorium', vi: 'hội trường, khán phòng' },
+      { test: 'TEST 4', stt: 7, en: 'express', vi: 'bày tỏ / nhanh, tốc hành' },
+      { test: 'TEST 4', stt: 8, en: 'deal', vi: 'thỏa thuận, giao dịch' },
+      { test: 'TEST 4', stt: 9, en: 'fund-raiser', vi: 'buổi gây quỹ' },
+
+      { test: 'TEST 5', stt: 1, en: 'try on', vi: 'mặc thử, mang thử' },
+      { test: 'TEST 5', stt: 2, en: 'unfold', vi: 'mở ra, trải ra' },
+      { test: 'TEST 5', stt: 3, en: 'shovel', vi: 'xúc (bằng xẻng) / cái xẻng' },
+      { test: 'TEST 5', stt: 4, en: 'stroll', vi: 'đi dạo thong thả' },
+      { test: 'TEST 5', stt: 5, en: 'greet', vi: 'chào đón' },
+      { test: 'TEST 5', stt: 6, en: 'crosswalk', vi: 'vạch qua đường cho người đi bộ' },
+      { test: 'TEST 5', stt: 7, en: 'utility pole', vi: 'cột điện' },
+      { test: 'TEST 5', stt: 8, en: 'merge', vi: 'sáp nhập, hòa làn' },
+      { test: 'TEST 5', stt: 9, en: 'available', vi: 'có sẵn, rảnh' },
+
+      { test: 'TEST 6', stt: 1, en: 'replace', vi: 'thay thế' },
+      { test: 'TEST 6', stt: 2, en: 'vehicle', vi: 'phương tiện giao thông' },
+      { test: 'TEST 6', stt: 3, en: 'ramp', vi: 'đường dốc, lối lên xuống' },
+      { test: 'TEST 6', stt: 4, en: 'load', vi: 'chất hàng, tải lên' },
+      { test: 'TEST 6', stt: 5, en: 'help oneself to', vi: 'tự phục vụ, tự lấy dùng' },
+      { test: 'TEST 6', stt: 6, en: 'exhibition', vi: 'cuộc triển lãm' },
+      { test: 'TEST 6', stt: 7, en: 'direct', vi: 'chỉ đường, hướng dẫn' },
+      { test: 'TEST 6', stt: 8, en: 'organize', vi: 'sắp xếp, tổ chức' },
+      { test: 'TEST 6', stt: 9, en: 'inspector', vi: 'thanh tra viên, người kiểm tra' },
+
+      { test: 'TEST 7', stt: 1, en: 'stack', vi: 'xếp chồng lên nhau' },
+      { test: 'TEST 7', stt: 2, en: 'power line', vi: 'đường dây điện' },
+      { test: 'TEST 7', stt: 3, en: 'office pantry', vi: 'khu vực pha trà/cà phê văn phòng' },
+      { test: 'TEST 7', stt: 4, en: 'taxicab', vi: 'xe taxi' },
+      { test: 'TEST 7', stt: 5, en: 'celebration', vi: 'lễ kỷ niệm, buổi ăn mừng' },
+      { test: 'TEST 7', stt: 6, en: 'demand', vi: 'nhu cầu, yêu cầu' },
+      { test: 'TEST 7', stt: 7, en: 'donation', vi: 'sự quyên góp, tiền ủng hộ' },
+      { test: 'TEST 7', stt: 8, en: 'candidate', vi: 'ứng cử viên' },
+      { test: 'TEST 7', stt: 9, en: 'pleased', vi: 'hài lòng, vui mừng' },
+
+      { test: 'TEST 8', stt: 1, en: 'photocopier', vi: 'máy photocopy' },
+      { test: 'TEST 8', stt: 2, en: 'garage', vi: 'nhà xe, gara sửa xe' },
+      { test: 'TEST 8', stt: 3, en: 'protective', vi: 'bảo hộ, bảo vệ' },
+      { test: 'TEST 8', stt: 4, en: 'lamppost', vi: 'cột đèn đường' },
+      { test: 'TEST 8', stt: 5, en: 'in charge of', vi: 'phụ trách, chịu trách nhiệm' },
+      { test: 'TEST 8', stt: 6, en: 'charger', vi: 'bộ sạc điện' },
+      { test: 'TEST 8', stt: 7, en: 'botanical garden', vi: 'vườn bách thảo' },
+      { test: 'TEST 8', stt: 8, en: 'balance', vi: 'số dư / sự cân bằng' },
+      { test: 'TEST 8', stt: 9, en: 'reduction', vi: 'sự cắt giảm, giảm giá' },
+
+      { test: 'TEST 9', stt: 1, en: 'face', vi: 'đối diện với, quay mặt về' },
+      { test: 'TEST 9', stt: 2, en: 'a row of', vi: 'một hàng, một dãy' },
+      { test: 'TEST 9', stt: 3, en: 'wipe off', vi: 'lau sạch đi' },
+      { test: 'TEST 9', stt: 4, en: 'walkway', vi: 'lối đi bộ' },
+      { test: 'TEST 9', stt: 5, en: 'suitcase', vi: 'va-li hành lý' },
+      { test: 'TEST 9', stt: 6, en: 'shelf', vi: 'cái kệ, giá để đồ' },
+      { test: 'TEST 9', stt: 7, en: 'connect', vi: 'kết nối' },
+      { test: 'TEST 9', stt: 8, en: 'monthly', vi: 'hàng tháng' },
+      { test: 'TEST 9', stt: 9, en: 'decision', vi: 'quyết định' },
+
+      { test: 'TEST 10', stt: 1, en: 'gather', vi: 'tập hợp, tụ tập' },
+      { test: 'TEST 10', stt: 2, en: 'observe', vi: 'quan sát' },
+      { test: 'TEST 10', stt: 3, en: 'shoelace', vi: 'dây giày' },
+      { test: 'TEST 10', stt: 4, en: 'take a sip', vi: 'nhấp một ngụm' },
+      { test: 'TEST 10', stt: 5, en: 'spill', vi: 'làm đổ, tràn ra' },
+      { test: 'TEST 10', stt: 6, en: 'scatter', vi: 'rải rác, tung ra' },
+      { test: 'TEST 10', stt: 7, en: 'grass', vi: 'bãi cỏ' },
+      { test: 'TEST 10', stt: 8, en: 'immediately', vi: 'ngay lập tức' },
+      { test: 'TEST 10', stt: 9, en: 'storage closet', vi: 'tủ kho chứa đồ' },
+    ];
+
+    // =========================================================================
+    // 2. TRẠNG THÁI ỨNG DỤNG & LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY_VOCAB = 'ets_toeic_vocab_data_v3';
+    const STORAGE_KEY_PROGRESS = 'ets_toeic_vocab_progress_v3';
+    const STORAGE_KEY_THEME = 'ets_toeic_theme_v3';
+
+    let vocabData = [];
+    let progressMap = {}; // { "TEST 1|sweep": { status: 'MASTERED' | 'REVIEW', starred: true } }
+    let filteredList = [];
+    let currentTab = 'flashcard';
+    let fcIndex = 0;
+    let isFlipped = false;
+
+    // Quiz state
+    let quizPool = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizStreak = 0;
+    let quizBestStreak = 0;
+    let quizAnswered = false;
+    let quizWrongItems = [];
+
+    function getItemKey(item) {
+      return `${item.test}|${item.en.toLowerCase().trim()}`;
+    }
+
+    function getItemProgress(item) {
+      const key = getItemKey(item);
+      if (!progressMap[key]) progressMap[key] = { status: 'REVIEW', starred: false };
+      return progressMap[key];
+    }
+
+    function loadState() {
+      try {
+        const savedVocab = localStorage.getItem(STORAGE_KEY_VOCAB);
+        vocabData = savedVocab ? JSON.parse(savedVocab) : [...DEFAULT_VOCAB];
+      } catch (e) {
+        vocabData = [...DEFAULT_VOCAB];
+      }
+      try {
+        const savedProg = localStorage.getItem(STORAGE_KEY_PROGRESS);
+        progressMap = savedProg ? JSON.parse(savedProg) : {};
+      } catch (e) {
+        progressMap = {};
+      }
+      const savedTheme = localStorage.getItem(STORAGE_KEY_THEME);
+      if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progressMap));
+      } catch (e) {}
+    }
+
+    function saveVocab() {
+      try {
+        localStorage.setItem(STORAGE_KEY_VOCAB, JSON.stringify(vocabData));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. HIỆU ỨNG GIỌT NƯỚC (WATER DROPLET LENS, RIPPLE & AMBIENT CURSOR)
+    // =========================================================================
+    function createWaterRipple(target, clientX, clientY) {
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.45;
+      const ripple = document.createElement('span');
+      ripple.className = 'water-ripple';
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${clientX - rect.left}px`;
+      ripple.style.top = `${clientY - rect.top}px`;
+      target.appendChild(ripple);
+      ripple.addEventListener('animationend', () => ripple.remove());
+    }
+
+    // Cập nhật thấu kính giọt nước theo mousemove trên toàn trang (Event Delegation tối ưu)
+    document.addEventListener('mousemove', (e) => {
+      if (!(e.target instanceof Element)) return;
+      const surface = e.target.closest('.droplet-surface, .droplet-btn');
+      if (surface) {
+        const rect = surface.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        surface.style.setProperty('--mouse-x', `${x}%`);
+        surface.style.setProperty('--mouse-y', `${y}%`);
+      }
+
+      // Con trỏ giọt nước từ tính nhẹ nhàng
+      const droplet = document.getElementById('ambientDroplet');
+      if (droplet) {
+        droplet.classList.add('active');
+        droplet.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0) translate(-50%, -50%)`;
+        if (e.target.closest('button, a, select, input, #flashcardBox, .droplet-hover-lift')) {
+          droplet.classList.add('expanded');
+        } else {
+          droplet.classList.remove('expanded');
+        }
+      }
+    }, { passive: true });
+
+    document.addEventListener('mouseleave', () => {
+      const droplet = document.getElementById('ambientDroplet');
+      if (droplet) droplet.classList.remove('active');
+    });
+
+    // Sóng nước gợn khi click vào thẻ kính / nút bấm
+    document.addEventListener('pointerdown', (e) => {
+      if (!(e.target instanceof Element)) return;
+      const target = e.target.closest('.droplet-btn, .droplet-surface');
+      if (target) {
+        createWaterRipple(target, e.clientX, e.clientY);
+      }
+    });
+
+    // Sóng nước nhẹ khi đưa chuột vào nút bấm / thẻ Flashcard
+    document.addEventListener('pointerenter', (e) => {
+      if (!(e.target instanceof Element)) return;
+      const target = e.target.closest('.droplet-btn, #flashcardInner > div');
+      if (target) {
+        createWaterRipple(target, e.clientX, e.clientY);
+      }
+    }, true);
+
+    // =========================================================================
+    // 4. TIỆN ÍCH (SPEECH, TOAST, CONFETTI)
+    // =========================================================================
+    function speak(text, rate = 1.0) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Trình duyệt không hỗ trợ phát âm Web Speech.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = rate;
+      window.speechSynthesis.speak(utter);
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#0ea5e9', '#6366f1', '#d946ef', '#10b981', '#f59e0b', '#f43f5e'];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+        y: canvas.height / 3,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 1) * 10 - 2,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+      }));
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.life -= 0.015;
+          if (p.life > 0) {
+            alive = true;
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+        });
+        ctx.globalAlpha = 1;
+        if (alive) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    // =========================================================================
+    // 5. BỘ LỌC & CẬP NHẬT GIAO DIỆN CHUNG
+    // =========================================================================
+    function applyFilters() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const testVal = document.getElementById('testFilter').value;
+      const statusVal = document.getElementById('statusFilter').value;
+
+      filteredList = vocabData.filter((item) => {
+        if (testVal !== 'ALL' && item.test !== testVal) return false;
+        const prog = getItemProgress(item);
+        if (statusVal === 'MASTERED' && prog.status !== 'MASTERED') return false;
+        if (statusVal === 'UNMASTERED' && prog.status === 'MASTERED') return false;
+        if (statusVal === 'STARRED' && !prog.starred) return false;
+        if (query && !item.en.toLowerCase().includes(query) && !item.vi.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      document.getElementById('headerTotalWords').textContent = vocabData.length;
+      document.getElementById('filteredCount').textContent = filteredList.length;
+
+      if (fcIndex >= filteredList.length) fcIndex = 0;
+      renderAllProgress();
+      if (currentTab === 'flashcard') renderFlashcard();
+      if (currentTab === 'list') renderList();
+      if (currentTab === 'stats') renderStats();
+      if (currentTab === 'quiz') startQuiz();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('testFilter').value = 'ALL';
+      document.getElementById('statusFilter').value = 'ALL';
+      applyFilters();
+    }
+
+    function renderAllProgress() {
+      const total = vocabData.length || 1;
+      const mastered = vocabData.filter((w) => getItemProgress(w).status === 'MASTERED').length;
+      const pct = Math.round((mastered / total) * 100);
+      document.getElementById('miniProgressBar').style.width = `${pct}%`;
+      document.getElementById('miniProgressText').textContent = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 6. TABS
+    // =========================================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        if (active) {
+          btn.className = 'tab-btn droplet-btn relative z-10 flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer bg-gradient-to-r from-sky-500 to-indigo-600 text-white shadow-md shadow-indigo-500/25';
+        } else {
+          btn.className = 'tab-btn droplet-btn relative z-10 flex-1 sm:flex-initial px-4 py-2 rounded-full text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer text-slate-700 dark:text-slate-200 hover:bg-white/40 dark:hover:bg-white/10';
+        }
+      });
+
+      if (tabName === 'flashcard') renderFlashcard();
+      if (tabName === 'quiz') startQuiz();
+      if (tabName === 'list') renderList();
+      if (tabName === 'stats') renderStats();
+    }
+
+    // =========================================================================
+    // 7. FLASHCARD 3D
+    // =========================================================================
+    function renderFlashcard() {
+      const emptyEl = document.getElementById('fcEmptyState');
+      const container = document.getElementById('fcContainer');
+      if (filteredList.length === 0) {
+        emptyEl.classList.remove('hidden');
+        container.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      container.classList.remove('hidden');
+
+      const item = filteredList[fcIndex];
+      const prog = getItemProgress(item);
+
+      document.getElementById('fcCurrentIndex').textContent = fcIndex + 1;
+      document.getElementById('fcTotalCount').textContent = filteredList.length;
+      document.getElementById('fcTestBadge').textContent = item.test;
+      document.getElementById('fcBackTestBadge').textContent = item.test;
+      document.getElementById('fcEnglish').textContent = item.en;
+      document.getElementById('fcBackEnglish').textContent = item.en;
+      document.getElementById('fcVietnamese').textContent = item.vi;
+
+      const masteredBadge = document.getElementById('fcMasteredBadge');
+      if (prog.status === 'MASTERED') masteredBadge.classList.remove('hidden');
+      else masteredBadge.classList.add('hidden');
+
+      const starBtn = document.getElementById('fcStarBtn');
+      const starSvg = starBtn.querySelector('svg');
+      if (prog.starred) {
+        starSvg.setAttribute('fill', '#f59e0b');
+        starSvg.setAttribute('stroke', '#f59e0b');
+      } else {
+        starSvg.setAttribute('fill', 'none');
+        starSvg.setAttribute('stroke', 'currentColor');
+      }
+
+      const pct = ((fcIndex + 1) / filteredList.length) * 100;
+      document.getElementById('fcDeckProgressBar').style.width = `${pct}%`;
+
+      isFlipped = false;
+      document.getElementById('flashcardInner').classList.remove('rotate-y-180');
+    }
+
+    function flipCard() {
+      if (filteredList.length === 0) return;
+      isFlipped = !isFlipped;
+      document.getElementById('flashcardInner').classList.toggle('rotate-y-180', isFlipped);
+    }
+
+    function nextCard() {
+      if (filteredList.length === 0) return;
+      fcIndex = (fcIndex + 1) % filteredList.length;
+      renderFlashcard();
+    }
+
+    function prevCard() {
+      if (filteredList.length === 0) return;
+      fcIndex = (fcIndex - 1 + filteredList.length) % filteredList.length;
+      renderFlashcard();
+    }
+
+    function setCardStatus(status) {
+      if (filteredList.length === 0) return;
+      const item = filteredList[fcIndex];
+      getItemProgress(item).status = status;
+      saveProgress();
+      renderAllProgress();
+      showToast(status === 'MASTERED' ? `Đã thuộc: "${item.en}"` : `Đánh dấu cần ôn: "${item.en}"`);
+      renderFlashcard();
+    }
+
+    function toggleCardStar() {
+      if (filteredList.length === 0) return;
+      const item = filteredList[fcIndex];
+      const prog = getItemProgress(item);
+      prog.starred = !prog.starred;
+      saveProgress();
+      renderFlashcard();
+      showToast(prog.starred ? `Đã gắn sao ⭐ "${item.en}"` : `Đã bỏ sao "${item.en}"`);
+    }
+
+    // =========================================================================
+    // 8. QUIZ TRẮC NGHIỆM
+    // =========================================================================
+    function startQuiz() {
+      const card = document.getElementById('quizCard');
+      const finish = document.getElementById('quizFinishCard');
+      const notEnough = document.getElementById('quizNotEnough');
+
+      if (filteredList.length < 4) {
+        card.classList.add('hidden');
+        finish.classList.add('hidden');
+        notEnough.classList.remove('hidden');
+        return;
+      }
+
+      notEnough.classList.add('hidden');
+      finish.classList.add('hidden');
+      card.classList.remove('hidden');
+
+      quizPool = [...filteredList].sort(() => Math.random() - 0.5).slice(0, Math.min(10, filteredList.length));
+      quizIndex = 0;
+      quizScore = 0;
+      quizStreak = 0;
+      quizBestStreak = 0;
+      quizWrongItems = [];
+      updateQuizScoreUI();
+      renderQuizQuestion();
+    }
+
+    function updateQuizScoreUI() {
+      document.getElementById('quizScore').textContent = quizScore;
+      document.getElementById('quizStreak').textContent = quizStreak;
+    }
+
+    function renderQuizQuestion() {
+      quizAnswered = false;
+      const item = quizPool[quizIndex];
+      const mode = document.getElementById('quizModeSelect').value;
+
+      document.getElementById('quizTestBadge').textContent = item.test;
+      document.getElementById('quizProgressLabel').textContent = `Câu ${quizIndex + 1} / ${quizPool.length}`;
+      document.getElementById('quizNextBtn').classList.add('hidden');
+
+      if (mode === 'EN_TO_VI') {
+        document.getElementById('quizPromptHint').textContent = 'Chọn nghĩa tiếng Việt đúng';
+        document.getElementById('quizQuestion').textContent = item.en;
+        document.getElementById('quizSpeakBtn').classList.remove('hidden');
+      } else {
+        document.getElementById('quizPromptHint').textContent = 'Chọn từ tiếng Anh tương ứng';
+        document.getElementById('quizQuestion').textContent = item.vi;
+        document.getElementById('quizSpeakBtn').classList.add('hidden');
+      }
+
+      const distractors = vocabData
+        .filter((w) => w.en !== item.en)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const options = [item, ...distractors].sort(() => Math.random() - 0.5);
+
+      const container = document.getElementById('quizOptions');
+      container.innerHTML = '';
+      options.forEach((opt) => {
+        const btn = document.createElement('button');
+        btn.className = 'droplet-btn p-4 rounded-2xl text-left font-bold text-sm bg-white/60 dark:bg-slate-800/60 border border-white/70 dark:border-white/15 hover:bg-white/80 dark:hover:bg-slate-700/70 transition cursor-pointer';
+        btn.textContent = mode === 'EN_TO_VI' ? opt.vi : opt.en;
+        btn.onclick = () => selectQuizAnswer(btn, opt.en === item.en, item);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectQuizAnswer(btn, isCorrect, item) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+
+      const mode = document.getElementById('quizModeSelect').value;
+      const allBtns = document.querySelectorAll('#quizOptions button');
+      allBtns.forEach((b) => {
+        b.disabled = true;
+        const correctText = mode === 'EN_TO_VI' ? item.vi : item.en;
+        if (b.textContent === correctText) {
+          b.className = 'p-4 rounded-2xl text-left font-bold text-sm bg-emerald-500/25 border-2 border-emerald-500 text-emerald-800 dark:text-emerald-200';
+        }
+      });
+
+      if (isCorrect) {
+        quizScore += 10;
+        quizStreak += 1;
+        if (quizStreak > quizBestStreak) quizBestStreak = quizStreak;
+        getItemProgress(item).status = 'MASTERED';
+        saveProgress();
+        renderAllProgress();
+        launchConfetti();
+      } else {
+        quizStreak = 0;
+        quizWrongItems.push(item);
+        btn.className = 'p-4 rounded-2xl text-left font-bold text-sm bg-rose-500/25 border-2 border-rose-500 text-rose-800 dark:text-rose-200';
+      }
+
+      updateQuizScoreUI();
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+    }
+
+    function finishQuiz() {
+      document.getElementById('quizCard').classList.add('hidden');
+      document.getElementById('quizFinishCard').classList.remove('hidden');
+      document.getElementById('quizFinalScore').textContent = quizScore;
+      document.getElementById('quizBestStreak').textContent = quizBestStreak;
+      launchConfetti();
+
+      const wrongBox = document.getElementById('quizWrongReview');
+      const wrongList = document.getElementById('quizWrongList');
+      if (quizWrongItems.length > 0) {
+        wrongBox.classList.remove('hidden');
+        wrongList.innerHTML = quizWrongItems
+          .map(
+            (w) => `<div class="p-3 rounded-xl bg-white/50 dark:bg-slate-800/50 border border-white/50 dark:border-white/10 flex justify-between gap-3 text-sm">
+              <strong class="text-slate-900 dark:text-white">${w.en}</strong>
+              <span class="text-slate-600 dark:text-slate-300 text-right">${w.vi}</span>
+            </div>`
+          )
+          .join('');
+      } else {
+        wrongBox.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 9. TỪ ĐIỂN MINI (LƯỚI THẺ KÍNH)
+    // =========================================================================
+    function renderList() {
+      const grid = document.getElementById('vocabGrid');
+      const empty = document.getElementById('listEmpty');
+      if (filteredList.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filteredList
+        .map((item) => {
+          const prog = getItemProgress(item);
+          const safeEn = item.en.replace(/'/g, "\\'");
+          const safeTest = item.test.replace(/'/g, "\\'");
+          return `
+            <div class="liquid-glass droplet-surface droplet-hover-lift rounded-3xl p-5 flex flex-col justify-between gap-3">
+              <div class="relative z-10 flex items-center justify-between">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-white/70 dark:bg-white/10 text-indigo-700 dark:text-sky-300">${item.test}</span>
+                <div class="flex items-center gap-1">
+                  <button onclick="speak('${safeEn}')" title="Phát âm" class="droplet-btn p-1.5 rounded-full bg-white/50 dark:bg-white/10 cursor-pointer">
+                    <svg class="w-4 h-4 text-sky-600 dark:text-sky-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                  </button>
+                  <button onclick="toggleListStar('${safeTest}','${safeEn}')" title="Đánh dấu sao" class="droplet-btn p-1.5 rounded-full bg-white/50 dark:bg-white/10 cursor-pointer">
+                    <svg class="w-4 h-4" fill="${prog.starred ? '#f59e0b' : 'none'}" stroke="${prog.starred ? '#f59e0b' : 'currentColor'}" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="relative z-10">
+                <h4 class="text-lg font-extrabold text-slate-900 dark:text-white">${item.en}</h4>
+                <p class="text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">${item.vi}</p>
+              </div>
+              <div class="relative z-10 flex items-center justify-between pt-1">
+                <button onclick="toggleListMaster('${safeTest}','${safeEn}')" class="droplet-btn px-3 py-1 rounded-full text-[11px] font-bold cursor-pointer ${prog.status === 'MASTERED' ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-400/35' : 'bg-white/60 dark:bg-white/10 text-slate-600 dark:text-slate-300 border border-white/50 dark:border-white/15'}">
+                  ${prog.status === 'MASTERED' ? '✓ Đã thuộc' : 'Đánh dấu thuộc'}
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.toggleListStar = function (test, en) {
+      const item = vocabData.find((w) => w.test === test && w.en.toLowerCase() === en.toLowerCase());
+      if (!item) return;
+      const p = getItemProgress(item);
+      p.starred = !p.starred;
+      saveProgress();
+      renderList();
+    };
+
+    window.toggleListMaster = function (test, en) {
+      const item = vocabData.find((w) => w.test === test && w.en.toLowerCase() === en.toLowerCase());
+      if (!item) return;
+      const p = getItemProgress(item);
+      p.status = p.status === 'MASTERED' ? 'REVIEW' : 'MASTERED';
+      saveProgress();
+      renderAllProgress();
+      renderList();
+    };
+
+    // =========================================================================
+    // 10. THỐNG KÊ
+    // =========================================================================
+    function renderStats() {
+      const total = vocabData.length;
+      const mastered = vocabData.filter((w) => getItemProgress(w).status === 'MASTERED').length;
+      const starred = vocabData.filter((w) => getItemProgress(w).starred).length;
+      const review = total - mastered;
+      const pct = total ? Math.round((mastered / total) * 100) : 0;
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statMastered').textContent = mastered;
+      document.getElementById('statReview').textContent = review;
+      document.getElementById('statStarred').textContent = starred;
+      document.getElementById('ringPercent').textContent = `${pct}%`;
+
+      const circumference = 314.16;
+      document.getElementById('progressRing').style.strokeDashoffset = circumference - (pct / 100) * circumference;
+
+      const bars = document.getElementById('testStatsBars');
+      const tests = Array.from({ length: 10 }, (_, i) => `TEST ${i + 1}`);
+      bars.innerHTML = tests
+        .map((t) => {
+          const items = vocabData.filter((w) => w.test === t);
+          const done = items.filter((w) => getItemProgress(w).status === 'MASTERED').length;
+          const tPct = items.length ? Math.round((done / items.length) * 100) : 0;
+          return `
+            <div class="space-y-1">
+              <div class="flex justify-between text-xs font-bold">
+                <span>${t}</span>
+                <span class="text-slate-600 dark:text-slate-300">${done} / ${items.length} (${tPct}%)</span>
+              </div>
+              <div class="w-full h-3 rounded-full bg-white/50 dark:bg-slate-800/70 overflow-hidden border border-white/50 dark:border-white/10">
+                <div class="h-full rounded-full bg-gradient-to-r from-sky-400 via-indigo-500 to-fuchsia-500 transition-all duration-500" style="width: ${tPct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 11. NHẬP EXCEL / CSV (SHEETJS)
+    // =========================================================================
+    function handleFileImport(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusBox = document.getElementById('importStatus');
+      statusBox.className = 'relative z-10 text-xs font-bold p-3 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300';
+      statusBox.textContent = 'Đang đọc file...';
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const imported = [];
+
+          // Nếu file có các sheet riêng lẻ TEST 1..10 thì CHỈ đọc các sheet đó (bỏ qua sheet Tong_hop)
+          const testSheetNames = workbook.SheetNames.filter((name) =>
+            /^TEST[\s_-]*\d+$/i.test(name.trim())
+          );
+          const sheetsToRead = testSheetNames.length > 0 ? testSheetNames : workbook.SheetNames;
+
+          sheetsToRead.forEach((sheetName) => {
+            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { header: 1 });
+            // Chuẩn hóa tên TEST từ tên sheet (VD: "Test1", "TEST 1", "test_1" -> "TEST 1")
+            const testMatch = sheetName.toUpperCase().match(/TEST[\s_-]*(\d+)/);
+            const fallbackTest = testMatch ? `TEST ${parseInt(testMatch[1], 10)}` : 'TEST 1';
+            let currentTest = fallbackTest;
+
+            rows.forEach((row) => {
+              if (!row || row.length < 2) return;
+
+              // Nếu trong dòng có ghi rõ tiêu đề section dạng "TEST 1" .. "TEST 10"
+              const firstCell = String(row[0] || '').trim();
+              const sectionMatch = firstCell.toUpperCase().match(/^TEST[\s_-]*(\d+)$/);
+              if (sectionMatch && row.length <= 2) {
+                currentTest = `TEST ${parseInt(sectionMatch[1], 10)}`;
+                return;
+              }
+
+              // Tự động xác định cột Tiếng Anh & Tiếng Việt (bỏ qua cột STT nếu có)
+              let enIdx = 0;
+              if (row.length >= 3 && !isNaN(Number(String(row[0]).trim())) && String(row[0]).trim() !== '') {
+                enIdx = 1;
+              }
+              const viIdx = enIdx + 1;
+              const en = String(row[enIdx] || '').trim();
+              const vi = String(row[viIdx] || '').trim();
+              if (!en || !vi) return;
+
+              const enLower = en.toLowerCase();
+              const viLower = vi.toLowerCase();
+              // Bỏ qua các dòng tiêu đề bảng (kiểm tra chính xác để không sót từ ở TEST 7)
+              const isHeader =
+                enLower === 'từ vựng' ||
+                enLower === 'từ / cụm từ tiếng anh' ||
+                enLower === 'word' ||
+                enLower === 'english' ||
+                enLower === 'vocabulary' ||
+                enLower === 'stt' ||
+                viLower === 'nghĩa tiếng việt' ||
+                viLower === 'nghĩa' ||
+                viLower === 'meaning' ||
+                viLower === 'vietnamese';
+              if (isHeader) return;
+
+              imported.push({
+                test: currentTest,
+                stt: imported.filter((x) => x.test === currentTest).length + 1,
+                en,
+                vi,
+              });
+            });
+          });
+
+          if (imported.length === 0) {
+            statusBox.className = 'relative z-10 text-xs font-bold p-3 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300';
+            statusBox.textContent = 'Không tìm thấy dòng từ vựng hợp lệ trong file.';
+            return;
+          }
+
+          vocabData = imported;
+          saveVocab();
+          applyFilters();
+
+          // Đếm nhanh số từ từng TEST để kiểm tra (mỗi TEST chuẩn = 80 từ, tổng = 800 từ)
+          const countsByTest = {};
+          imported.forEach((w) => {
+            countsByTest[w.test] = (countsByTest[w.test] || 0) + 1;
+          });
+          const summary = Object.keys(countsByTest)
+            .sort((a, b) => parseInt(a.replace(/\D/g, ''), 10) - parseInt(b.replace(/\D/g, ''), 10))
+            .map((t) => `${t}: ${countsByTest[t]}`)
+            .join(' • ');
+
+          statusBox.className = 'relative z-10 text-xs font-bold p-3 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 space-y-1';
+          statusBox.innerHTML = `<div>Thành công! Đã nạp <strong>${imported.length}</strong> từ vựng.</div><div class="font-medium opacity-90">${summary}</div>`;
+          showToast(`Đã nhập ${imported.length} từ vựng từ file!`);
+          launchConfetti();
+        } catch (err) {
+          statusBox.className = 'relative z-10 text-xs font-bold p-3 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-300';
+          statusBox.textContent = 'Lỗi khi đọc file. Hãy kiểm tra định dạng .xlsx / .csv.';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // =========================================================================
+    // 12. GẮN SỰ KIỆN & KHỞI TẠO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Theme toggle
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem(STORAGE_KEY_THEME, isDark ? 'dark' : 'light');
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Filters
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+      document.getElementById('testFilter').addEventListener('change', applyFilters);
+      document.getElementById('statusFilter').addEventListener('change', applyFilters);
+      document.getElementById('resetFilterBtn').addEventListener('click', resetFilters);
+
+      // Flashcard
+      document.getElementById('flashcardBox').addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        flipCard();
+      });
+      document.getElementById('fcSpeakBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (filteredList[fcIndex]) speak(filteredList[fcIndex].en, 1.0);
+      });
+      document.getElementById('fcSpeakSlowBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (filteredList[fcIndex]) speak(filteredList[fcIndex].en, 0.7);
+      });
+      document.getElementById('fcStarBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleCardStar();
+      });
+      document.getElementById('fcPrevBtn').addEventListener('click', prevCard);
+      document.getElementById('fcNextBtn').addEventListener('click', nextCard);
+      document.getElementById('fcReviewBtn').addEventListener('click', () => setCardStatus('REVIEW'));
+      document.getElementById('fcMasterBtn').addEventListener('click', () => setCardStatus('MASTERED'));
+      document.getElementById('shuffleBtn').addEventListener('click', () => {
+        filteredList.sort(() => Math.random() - 0.5);
+        fcIndex = 0;
+        renderFlashcard();
+        showToast('Đã trộn ngẫu nhiên bộ thẻ!');
+      });
+
+      // Quiz
+      document.getElementById('quizModeSelect').addEventListener('change', startQuiz);
+      document.getElementById('quizRestartBtn').addEventListener('click', startQuiz);
+      document.getElementById('quizSpeakBtn').addEventListener('click', () => {
+        if (quizPool[quizIndex]) speak(quizPool[quizIndex].en, 1.0);
+      });
+      document.getElementById('quizNextBtn').addEventListener('click', () => {
+        quizIndex += 1;
+        if (quizIndex >= quizPool.length) finishQuiz();
+        else renderQuizQuestion();
+      });
+
+      // Reset progress
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        progressMap = {};
+        saveProgress();
+        applyFilters();
+        showToast('Đã đặt lại toàn bộ tiến độ học.');
+      });
+
+      // Import Modal
+      document.getElementById('openImportBtn').addEventListener('click', () => {
+        document.getElementById('importModal').classList.remove('hidden');
+      });
+      document.getElementById('closeImportBtn').addEventListener('click', () => {
+        document.getElementById('importModal').classList.add('hidden');
+      });
+      document.getElementById('importModal').addEventListener('click', (e) => {
+        if (e.target.id === 'importModal') document.getElementById('importModal').classList.add('hidden');
+      });
+      document.getElementById('excelFileInput').addEventListener('change', handleFileImport);
+
+      // Keyboard shortcuts for Flashcard
+      document.addEventListener('keydown', (e) => {
+        if (currentTab !== 'flashcard' || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+        if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+        if (e.code === 'ArrowRight') nextCard();
+        if (e.code === 'ArrowLeft') prevCard();
+        if (e.key === '1') setCardStatus('REVIEW');
+        if (e.key === '2') setCardStatus('MASTERED');
+        if (e.key === '3') toggleCardStar();
+      });
+
+      applyFilters();
+      switchTab('flashcard');
+    });
+  </script>
+</body>
+</html>
